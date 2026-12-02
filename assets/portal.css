@@ -412,5 +412,9 @@ body.focus-mode .lecture-section{max-width:1320px}
 .focus-exit:hover,.focus-exit:focus-visible{opacity:1;color:var(--text)}
 @media(max-width:700px){.focus-exit{top:8px;right:8px;padding:7px 11px}.focus-exit span{display:none}}
 .focus-exit[hidden]{display:none!important}
+.lecture-toolbar>.pdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:.48rem .8rem;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.lecture-toolbar>.pdf-btn:hover{border-color:var(--primary);color:var(--primary)}
+@media(max-width:780px){.lecture-toolbar>.pdf-btn{grid-column:1/-1}}
+@media print{.pdf-btn{display:none!important}}
 .lecture-toolbar>.present-btn{background:var(--grad);color:#fff;border:0}
 @media print{.focus-exit,.focus-btn{display:none!important}}
