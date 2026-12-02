@@ -43,6 +43,16 @@ All changes are additive and every old deck still works.
 - **New widget `studio` (added with Lecture 1):** a simplified Android Studio window — Project panel, code editor, Layout Editor, device menu, Run button and Logcat. Each step highlights one area and dims the rest. It will be reused in Lecture 3.
 - **Class rename:** the Lecture 7 scaleType lab now uses `.vsc*` classes, because `.vst` was already used by the storage widget and the two clashed.
 
+## Portal: downloadable PDF handout for every lecture
+
+- Every lecture toolbar has **⬇ Download PDF**. It downloads `pdf/MAD-Lecture-NN.pdf` (A4, 24–43 pages each, 526 pages and about 16 MB in total).
+- Each PDF has a cover, the objectives, the Bloom outcomes, every slide in order (text, real-life analogy, takeaway, code with line-by-line notes and output, old-vs-modern and mistake comparisons, practical task, "In 2026" and summary), the quick-check questions with an answer key at the end, and the lecture glossary. Presenter notes are left out.
+- Animations are printed in their final step (all parts revealed), with a note on the cover linking to the interactive lecture.
+- The PDFs are made from `handout.html?l=N` (also usable directly: Print → Save as PDF). **After changing a slide file, rebuild them:** `node tools/build-pdfs.js` (all) or `node tools/build-pdfs.js 8` (one lecture). It uses Edge or Chrome already on the PC; nothing is downloaded.
+- In the Android app the button opens the PDF from the website in the phone browser, because the app only bundles `index.html` and `assets/`.
+- Cache version raised to v21; the handout page is cached for offline use. The PDFs are not pre-cached (too large); a PDF is kept offline after it has been opened once.
+- Checked: all 16 handouts render with every widget (no script errors), all 16 PDF links return the file, toolbar fits at 360 px. Sample pages from Lectures 2, 8 and 15 were checked visually.
+
 ## Portal: focus mode for lecture pages
 
 - Every lecture toolbar has a **Focus mode** button (key **H**). It hides every bar (top bar, course menu, lecture toolbar, footer and phone bottom tabs), the same way as the Compiler Construction portal, so only the lecture is on screen. Press **H** or **Esc**, or tap the faint **✕ Exit focus** pill (top-right; just ✕ on phones) to bring them back. Cache version raised to v20 so browsers pick this up. The choice is remembered on that device and only applies on lecture pages.

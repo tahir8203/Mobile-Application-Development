@@ -358,6 +358,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 const helpGrid=$('#help-dialog .shortcut-grid');if(helpGrid&&!/Focus mode/.test(helpGrid.textContent))helpGrid.insertAdjacentHTML('beforeend','<kbd>H</kbd><span>Focus mode: hide or show all bars (Esc also exits)</span>');
 applyFocus();
 
+/* Lecture PDF handouts (pdf/MAD-Lecture-NN.pdf, built by tools/build-pdfs.js from handout.html). */
+$$('.lecture-section').forEach(sec=>{const n=+sec.dataset.lecture,tb=$('.lecture-toolbar',sec);if(!n||!tb||$('.pdf-btn',tb))return;
+ const a=document.createElement('a');a.className='pdf-btn';const file='pdf/MAD-Lecture-'+pad(n)+'.pdf';
+ // the Android app bundles only index.html + assets/, so it opens the PDF from the website instead
+ if(inApp||location.protocol==='file:'){a.href='https://mobile-application-development-five.vercel.app/'+file;a.target='_blank';a.rel='noopener'}else{a.href=file;a.setAttribute('download','MAD-Lecture-'+pad(n)+'.pdf')}
+ a.title='Download this lecture as a PDF handout';a.innerHTML='<span aria-hidden="true">⬇</span> Download PDF';
+ const after=$('.focus-btn',tb)||$('[data-action="bookmark"]',tb);if(after)after.after(a);else tb.appendChild(a)});
+
 window.MADPortal={stats,store:S,haptic,confetti,inApp,render:()=>after(CourseApp.state.view)};
 shell();
 })();
