@@ -7,8 +7,9 @@ const http = require('http'), fs = require('fs'), path = require('path'), { exec
 const run = (cmd, args) => new Promise((res, rej) => execFile(cmd, args, { timeout: 180000 }, e => e ? rej(e) : res()));
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(ROOT, 'pdf');
 const BROWSERS = [process.env.PDF_BROWSER,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium',
+  '/usr/bin/google-chrome', '/usr/bin/chromium',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean);
 const browser = BROWSERS.find(p => fs.existsSync(p));
 if (!browser) { console.error('No Edge or Chrome found. Set PDF_BROWSER to the browser path.'); process.exit(1); }
