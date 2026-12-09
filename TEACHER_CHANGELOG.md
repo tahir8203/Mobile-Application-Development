@@ -43,6 +43,14 @@ All changes are additive and every old deck still works.
 - **New widget `studio` (added with Lecture 1):** a simplified Android Studio window — Project panel, code editor, Layout Editor, device menu, Run button and Logcat. Each step highlights one area and dims the rest. It will be reused in Lecture 3.
 - **Class rename:** the Lecture 7 scaleType lab now uses `.vsc*` classes, because `.vst` was already used by the storage widget and the two clashed.
 
+## Portal: animation layout fixes (all lectures)
+
+- **Flow animations** (23 slides that show steps in a row, e.g. Lecture 4 “The core Android flow”): the bold name and the small note ran together (“XMLandroid:id=…”), long code words did not wrap, and text slid under the arrow labels. Now the name and note are on separate lines, labels sit between the boxes, and a flow of 4–5 steps stacks vertically whenever its panel is narrower than 900 px (3-step flows below 420 px). On a projector the Lecture 4 flow is now a clean vertical chain.
+- **Every animation:** long words (wrap_content, ACTION_BOOT_COMPLETED, NotificationCompat.Builder, /data/data/… paths, URLs) now wrap inside their box instead of spilling out. Card grids, the intent phones, the storage lab, the XAMPP panel and the rows-to-JSON view switch to fewer columns when their panel is narrow; lifecycle state names stay on one line.
+- Checked automatically: all 208 animation slides, each stepped to its last frame at 880, 600, 380 and 320 px, measured for text that leaves its box. Before: 99 problems; after: 5 flags in 2 widgets (the Lecture 1 Android stack and the Lecture 2 range ring), both checked by eye and correct. The Lecture 4 slide was also checked at 1920 × 900.
+- PDFs rebuilt (they use the same widgets). The handout now has the slide colours, so arrows, borders and highlights print. The build script now tries Chrome before Edge (Edge was half-way through an update and stopped writing PDFs).
+- Cache version raised to v22.
+
 ## Portal: downloadable PDF handout for every lecture
 
 - Every lecture toolbar has **⬇ Download PDF**. It downloads `pdf/MAD-Lecture-NN.pdf` (A4, 24–43 pages each, 526 pages and about 16 MB in total).

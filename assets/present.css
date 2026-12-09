@@ -871,3 +871,27 @@ body.pz-open{overflow:hidden}
 .vsv-box small{color:var(--mu);font-size:.78em;overflow-wrap:anywhere}
 .vsv-notif{font-size:.75em;background:#0f172a;color:#fff;border-radius:999px;padding:.25em .6em;align-self:flex-start;animation:vlf-fade .3s ease}
 .vsv .vz-console,.vbc .vz-console{white-space:pre-wrap;overflow-wrap:anywhere}
+/* flow widget: name and note on separate lines, long code words wrap, labels stay between boxes */
+.vf-node>div{display:flex;flex-direction:column;align-items:center;gap:.2em;min-width:0;max-width:100%}
+.vf-node b,.vf-node small{display:block;max-width:100%;overflow-wrap:break-word}
+.vf-node small code,.vf-node b code{white-space:normal;overflow-wrap:anywhere}
+.vf-arrow em{left:1px;right:1px;max-width:none;white-space:normal;text-align:center;line-height:1.1;overflow:visible}
+.vf.col .vf-node>div{align-items:flex-start}
+.vf.col .vf-arrow em{left:calc(50% + 10px);right:auto;white-space:nowrap;text-align:left}
+.vz-canvas:has(> .vf.many){container-type:inline-size}
+@container (max-width:900px){.vf.many{flex-direction:column}.vf.many .vf-arrow{flex:0 0 30px}.vf.many .vf-arrow:before{left:calc(50% - 1px);right:auto;top:2px;bottom:8px;width:3px;height:auto}.vf.many .vf-arrow:after{left:calc(50% - 7px);right:auto;top:auto;bottom:0;border:7px solid transparent;border-top:9px solid var(--line);border-bottom:0}.vf.many .vf-arrow.on:after{border-top-color:var(--cyan);border-left-color:transparent}.vf.many .vf-arrow em{bottom:auto;top:calc(50% - .6em);left:calc(50% + 10px);right:auto;white-space:nowrap;text-align:left}.vf.many .vf-arrow.go i{animation:travelY .7s ease-in-out both;left:calc(50% - 6px)}.vf.many .vf-node{flex-direction:row;text-align:left;gap:.7em;padding:.5em .8em}.vf.many .vf-node>div{align-items:flex-start}}
+.vz .tip{max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:inherit}
+/* every widget: long words wrap inside their box; layouts adapt to the widget's own width */
+.vz-canvas{container-type:inline-size;overflow-wrap:anywhere}
+.vz-canvas pre,.vz-canvas .pz-code{overflow-wrap:normal}
+.vs-layer{grid-template-columns:minmax(5em,max-content) minmax(0,1fr)}
+@container (max-width:460px){.vc:not([style*="--cols: 1"]){grid-template-columns:repeat(2,minmax(0,1fr))}.vs-layer{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:300px){.vc{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:640px){.vp{grid-template-columns:minmax(0,1fr)}.vm-st{white-space:normal;font-size:.72em;max-width:8.5em}}
+@container (max-width:560px){.vsl-grid,.vfo{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:520px){.vrj,.vxp{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:420px){.vf:not(.col){flex-direction:column}.vf:not(.col) .vf-arrow{flex:0 0 30px}.vf:not(.col) .vf-arrow:before{left:calc(50% - 1px);right:auto;top:2px;bottom:8px;width:3px;height:auto}.vf:not(.col) .vf-arrow:after{left:calc(50% - 7px);right:auto;top:auto;bottom:0;border:7px solid transparent;border-top:9px solid var(--line);border-bottom:0}.vf:not(.col) .vf-arrow.on:after{border-top-color:var(--cyan);border-left-color:transparent}.vf:not(.col) .vf-arrow em{bottom:auto;top:calc(50% - .6em);left:calc(50% + 10px);right:auto;white-space:nowrap;text-align:left}.vf:not(.col) .vf-arrow.go i{animation:travelY .7s ease-in-out both;left:calc(50% - 6px)}.vf:not(.col) .vf-node{flex-direction:row;text-align:left;gap:.7em;padding:.5em .8em}.vf:not(.col) .vf-node>div{align-items:flex-start}}
+.vz-canvas:has(> .vf:not(.col)){container-type:inline-size}
+.vm-st{overflow-wrap:normal}
+@container (max-width:640px){.vm-st{white-space:nowrap;max-width:none}}
+@container (max-width:440px){.vm-st{font-size:.6em;padding:.2em .35em}}

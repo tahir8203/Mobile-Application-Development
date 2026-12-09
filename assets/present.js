@@ -45,7 +45,7 @@ addEventListener('resize',()=>Tip.hide());
 function loadDeck(n){
  if(Decks[n])return Promise.resolve(Decks[n]);
  return new Promise((res,rej)=>{const first=!waiting[n];(waiting[n]=waiting[n]||[]).push([res,rej]);
-  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=21';
+  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=22';
    s.onerror=()=>{(waiting[n]||[]).forEach(w=>w[1](new Error('Could not load slides for lecture '+n)));delete waiting[n];s.remove()};document.head.appendChild(s)}});
 }
 const BLOOM=[['head','🧠','Head','Cognitive · know & understand'],['heart','❤️','Heart','Affective · value & care'],['hand','🛠️','Hand','Psychomotor · build & do']];
@@ -129,7 +129,7 @@ function mountViz(host,o){
 
 /* generic: flow of steps with animated arrows */
 Viz.flow=(c,o)=>{
- const wrap=el('div','vf'+(o.dir==='col'?' col':''));const N=[],A=[];
+ const wrap=el('div','vf'+(o.dir==='col'?' col':(o.nodes.length>=4?' many':'')));const N=[],A=[];
  o.nodes.forEach((nd,i)=>{if(i){const a=el('div','vf-arrow','<em>'+esc((o.labels||[])[i-1]||'')+'</em><i></i>');wrap.appendChild(a);A.push(a)}
   const n=el('div','vf-node','<span class="ic" aria-hidden="true">'+esc(nd[0]||'')+'</span><div><b>'+md(nd[1])+'</b>'+(nd[2]?'<small>'+md(nd[2])+'</small>':'')+'</div>');wrap.appendChild(n);N.push(n)});
  c.appendChild(wrap);

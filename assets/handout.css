@@ -62,3 +62,5 @@ body.handout-page{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",
  .ho-slide h2{break-after:avoid}
  .pz-code,.pz-out,.ho-viz,.ho-take{break-inside:avoid}
 }
+/* the slide colour tokens (light theme) so widgets draw their lines, arrows and highlights */
+.handout-page{--bg:#ffffff;--panel:#f3f6fc;--panel-2:#e7edf8;--line:#cfd9ea;--tx:#0a1226;--mu:#46536e;--blue:#1d4ed8;--cyan:#0891b2;--ok:#059669;--bad:#dc2626;--warn:#b45309;--violet:#6d28d9;--codebg:#0b1222}
