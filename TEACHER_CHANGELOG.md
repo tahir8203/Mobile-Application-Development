@@ -43,6 +43,28 @@ All changes are additive and every old deck still works.
 - **New widget `studio` (added with Lecture 1):** a simplified Android Studio window — Project panel, code editor, Layout Editor, device menu, Run button and Logcat. Each step highlights one area and dims the rest. It will be reused in Lecture 3.
 - **Class rename:** the Lecture 7 scaleType lab now uses `.vsc*` classes, because `.vst` was already used by the storage widget and the two clashed.
 
+## Portal: explanations for all 16 lectures
+
+- **Every slide of every lecture now has a 📖 Explain section: 602 slides, about 104,000 words.** They follow the Lecture 5 style: numbered sections, "Simple meaning", step cards, tables, code walked through line by line with its output, quizzes checked option by option, and an exam box with a tip at the end. Sources are in `tools/explain-src/l01.md` … `l16.md`.
+- New `tools/check-explain.js N` confirms that every slide of lecture N has an explanation and that each section title matches its slide. All 16 lectures pass.
+- Code blocks marked `text` are labelled "Output". Long code inside explanation tables and lists now wraps; an automatic check of all 602 explanations at panel width found nothing overflowing.
+- All 16 PDFs rebuilt with the explanations (1,120 pages, about 35 MB).
+- Cache version raised to v24.
+
+### Slide points to review (found while writing; the slides were NOT changed)
+- **L1/L3:** "Your first look", "MainActivity" and "Debugging with Logcat" use `setContentView(R.layout…)` while L2/L3 already teach ViewBinding. "Android 17 (2026) – the newest release" will date. compileSdk/targetSdk 36 vs the API 37 named as newest: decide which Play requires. The L2 BMI task's `String.format("%.1f")` prints `22,9` on some phone languages. Library versions in the L3 Gradle slide were not re-checked.
+- **L4:** "Size: wrap_content…" says a missing layout_width "fails the build". In practice Android Studio shows an error and the app crashes when the layout is inflated.
+- **L6:** "What happens when the user says No?" could add that tapping outside the dialog is not a denial.
+- **L8:** the "Do NOT use it for" list and `commit()` are labelled "Legacy" (commit() is not deprecated). Early snippets use the key `"userAge"` but the project uses `"userage"`.
+- **L9:** the "onStart()" takeaway says "location (Lecture 6)"; location is Lecture 10. The line notes on the splash-theme manifest slide are out of order. "Heavy work in onPause()" does not say where `uploadAllPhotos()` should go (the explanation says WorkManager / coroutines).
+- **L10:** TextView labelled "Legacy" on "TextView vs AutoCompleteTextView". Both providers are labelled "Modern". The Android 13+ Geocoder code has no `onError`, so offline it never updates. "Permissions in the manifest" leaves out that Android 12+ needs COARSE requested with FINE (the explanation adds it).
+- **L11:** "How a Cursor walks…" uses `cursor.close()` while the rest of the lecture uses `use { }`.
+- **L12:** after sign-up the user is already signed in, so Login flashes by. The push() output tree is not valid JSON (the explanation calls it the console view).
+- **L13:** the coroutine version catches only `IOException`, so a `JSONException` from a PHP warning still crashes the app.
+- **L14:** the audio-focus code pauses on AUDIOFOCUS_LOSS while the takeaway says "stop".
+- **L15:** Thread "Legacy" vs Runnable "Modern" labels could be read too literally.
+- **L16:** the manifest receiver is labelled "Legacy" on "Manifest or code?" but "Modern" on the BOOT_COMPLETED slide.
+
 ## Portal: slide explanations (📖 Explain)
 
 - New **📖 Explain** button in the slide toolbar (keyboard **E**). It opens a reading panel beside the slide with a student-friendly explanation in the same style as your SmsManager example: numbered sections, “Simple meaning”, step cards, comparison tables, code, and a “What should you remember for exams?” box with an exam tip. On a laptop the slide moves left so both stay visible; on a phone the panel fills the screen. It stays open as you move through the slides; Esc or E closes it.

@@ -23,7 +23,7 @@ Store.load();
 /* ---------- deck loading ---------- */
 const Decks={},waiting={};
 const TERMS={};
-const Explains={},XPL_FILES=[5];
+const Explains={},XPL_FILES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
 window.MAD={explain(n,m){Explains[n]=m},deck(n,d){Decks[n]=d;if(d.terms)Object.keys(d.terms).forEach(k=>{TERMS[k.toLowerCase()]=[k,d.terms[k]]});(waiting[n]||[]).forEach(w=>w[0](d));delete waiting[n]}};
 function termDef(t){const k=String(t).toLowerCase();if(TERMS[k])return TERMS[k][1];
  try{if(typeof GLOSSARY!=='undefined'){const g=GLOSSARY.find(x=>x[0].toLowerCase()===k);if(g)return g[1]}}catch(e){}return''}
@@ -43,11 +43,11 @@ document.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.clos
 document.addEventListener('click',e=>{const b=e.target.closest('.tip');if(b){e.preventDefault();e.stopPropagation();if(Tip.cur===b&&Tip.pinned)Tip.hide();else Tip.show(b,true);return}if(!e.target.closest('.tip-pop'))Tip.hide()},true);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&Tip.hide()){e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('resize',()=>Tip.hide());
-function loadDeck(n){return loadDeckOnly(n).then(d=>XPL_FILES.indexOf(n)<0||Explains[n]?d:new Promise(res=>{const s=document.createElement('script');s.src='assets/explain/l'+pad(n)+'.js?v=23';s.onload=s.onerror=()=>res(d);document.head.appendChild(s)}))}
+function loadDeck(n){return loadDeckOnly(n).then(d=>XPL_FILES.indexOf(n)<0||Explains[n]?d:new Promise(res=>{const s=document.createElement('script');s.src='assets/explain/l'+pad(n)+'.js?v=24';s.onload=s.onerror=()=>res(d);document.head.appendChild(s)}))}
 function loadDeckOnly(n){
  if(Decks[n])return Promise.resolve(Decks[n]);
  return new Promise((res,rej)=>{const first=!waiting[n];(waiting[n]=waiting[n]||[]).push([res,rej]);
-  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=23';
+  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=24';
    s.onerror=()=>{(waiting[n]||[]).forEach(w=>w[1](new Error('Could not load slides for lecture '+n)));delete waiting[n];s.remove()};document.head.appendChild(s)}});
 }
 const BLOOM=[['head','🧠','Head','Cognitive · know & understand'],['heart','❤️','Heart','Affective · value & care'],['hand','🛠️','Hand','Psychomotor · build & do']];
@@ -71,7 +71,7 @@ function explainNode(src){
  const endStep=()=>{if(step){step=null;cur=box||root}};
  while(i<L.length){const t=L[i].trim();
   if(!t){i++;continue}
-  if(t.startsWith('```')){const lang=t.slice(3).trim()||'kotlin',b=[];i++;while(i<L.length&&!L[i].trim().startsWith('```'))b.push(L[i++]);i++;cur.appendChild(codeBlock(b.join('\n'),lang,lang==='xml'?'XML':lang==='kotlin'?'Kotlin':lang));continue}
+  if(t.startsWith('```')){const lang=t.slice(3).trim()||'kotlin',b=[];i++;while(i<L.length&&!L[i].trim().startsWith('```'))b.push(L[i++]);i++;cur.appendChild(codeBlock(b.join('\n'),lang,lang==='xml'?'XML':lang==='kotlin'?'Kotlin':lang==='text'?'Output':lang.toUpperCase()));continue}
   if(t.startsWith(':::')){endStep();if(box){box=null;cur=root}const title=t.slice(3).replace(/^\s*box/,'').trim();if(t!==':::'){box=el('div','xp-box',title?'<h4>'+md(title)+'</h4>':'');root.appendChild(box);cur=box}i++;continue}
   if(t.startsWith('## ')){endStep();if(box){box=null;cur=root}add('<h3>'+md(t.slice(3))+'</h3>');i++;continue}
   if(t.startsWith('### ')){endStep();const m=t.slice(4).match(/^\[([^\]]+)\]\s*(.*)$/);step=el('section','xp-step c'+(n++%3),'<h4>'+(m?'<span class="xp-badge">'+md(m[1])+'</span>'+md(m[2]):md(t.slice(4)))+'</h4>');(box||root).appendChild(step);cur=step;i++;continue}
