@@ -5,13 +5,14 @@
 'use strict';
 const P=window.MADPresent;const root=document.getElementById('handout');
 if(!P){root.textContent='The slide engine did not load.';return}
-const {md,esc,codeBlock,mountViz,loadDeck,compose}=P;
+const {md,esc,codeBlock,mountViz,loadDeck,compose,explainNode}=P;
 const pad=n=>String(n).padStart(2,'0');
 const n=Math.min(16,Math.max(1,parseInt(new URLSearchParams(location.search).get('l'),10)||1));
 const BLOOM=[['head','🧠','Head','Cognitive · know & understand'],['heart','❤️','Heart','Affective · value & care'],['hand','🛠️','Hand','Psychomotor · build & do']];
 const RUN={kotlin:'Try it in Kotlin Playground (play.kotlinlang.org) or a Kotlin file in Android Studio.',android:'Run it in Android Studio on an emulator or a phone.',sql:'Try it in Android Studio → App Inspection → Database Inspector, or any SQLite tool.',php:'Run it with XAMPP: save it in htdocs and open http://localhost/… in a browser.'};
 const h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const code=(c,lang,file)=>{const b=codeBlock(c,lang,file);b.querySelectorAll('button').forEach(x=>x.remove());return b};
+const xpl=(src,label)=>{const d=h('div','ho-xpl','<p class="ho-ans-label">'+(label||'📖 Explanation')+'</p>');const x=explainNode(src);x.querySelectorAll('.pz-code button').forEach(b=>b.remove());d.appendChild(x);return d};
 const list=(a,cls)=>'<ul class="'+(cls||'ho-list')+'">'+a.map(x=>'<li>'+md(x)+'</li>').join('')+'</ul>';
 
 function viz(host,o){
@@ -56,8 +57,8 @@ loadDeck(n).then(d=>{
  const cover=h('header','ho-cover','<p class="ho-course">Mobile Application Development · Kotlin + XML</p><p class="ho-num">Lecture '+pad(n)+'</p><h1>'+md(d.title)+'</h1>'+(d.subtitle?'<p class="ho-sub">'+md(d.subtitle)+'</p>':'')+'<p class="ho-by">Instructor: Muhammad Tahir Mehmood · '+slides.length+' slides · handout</p><p class="ho-note">Animations are printed in their final step. Open the interactive version to play them: mobile-application-development-five.vercel.app/#lecture-'+n+'</p>');
  root.appendChild(cover);
  const obj=h('section','ho-slide ho-objectives','<p class="ho-kick">Objectives</p><h2>By the end of this lecture you can…</h2>'+list(d.objectives||[]));root.appendChild(obj);
- const answers=[];slides.forEach((s,i)=>{const c=slide(s,i,i+1,answers);if(c)root.appendChild(c)});
- if(answers.length){const a=h('section','ho-slide ho-answers','<p class="ho-kick">Answer key</p><h2>Quick-check answers</h2><ol>'+answers.map(([q,num,s])=>'<li value="'+q+'"><b>'+'ABCD'[s.a]+'</b> — '+md(s.o[s.a])+(s.e?'<br><span class="ho-muted">'+md(s.e)+'</span>':'')+'</li>').join('')+'</ol>');root.appendChild(a)}
+ const answers=[];slides.forEach((s,i)=>{const c=slide(s,i,i+1,answers);if(c){if(s.explain&&s.kind!=='quiz')c.appendChild(xpl(s.explain));root.appendChild(c)}});
+ if(answers.length){const a=h('section','ho-slide ho-answers','<p class="ho-kick">Answer key</p><h2>Quick-check answers</h2><ol>'+answers.map(([q,num,s])=>'<li value="'+q+'"><b>'+'ABCD'[s.a]+'</b> — '+md(s.o[s.a])+(s.e?'<br><span class="ho-muted">'+md(s.e)+'</span>':'')+'</li>').join('')+'</ol>');answers.forEach(([q,num,s])=>{if(s.explain)a.appendChild(xpl(s.explain,'📖 Q'+q+' explained'))});root.appendChild(a)}
  const terms=Object.keys(d.terms||{}).sort((a,b)=>a.localeCompare(b,'en',{sensitivity:'base'}));
  if(terms.length){root.appendChild(h('section','ho-slide ho-glossary','<p class="ho-kick">Glossary</p><h2>Key terms ('+terms.length+')</h2><dl>'+terms.map(t=>'<dt>'+esc(t)+'</dt><dd>'+md(d.terms[t])+'</dd>').join('')+'</dl>'))}
  root.appendChild(h('footer','ho-foot','Mobile Application Development · Lecture '+pad(n)+' · Interactive version: mobile-application-development-five.vercel.app/#lecture-'+n));

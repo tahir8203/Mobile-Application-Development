@@ -1,12 +1,13 @@
 /* MAD Course offline cache. Bump VERSION with the ?v= number in index.html. */
-const VERSION = 'mad-v22';
+const VERSION = 'mad-v23';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
-  'assets/theme.css?v=22', 'assets/present.css?v=22', 'assets/portal.css?v=22',
-  'assets/portal-data.js?v=22', 'assets/present.js?v=22', 'assets/course-data.js?v=22',
-  'assets/course.js?v=22', 'assets/labs.js?v=22', 'assets/portal.js?v=22',
-  'handout.html', 'assets/handout.css?v=22', 'assets/handout.js?v=22',
+  'assets/theme.css?v=23', 'assets/present.css?v=23', 'assets/portal.css?v=23',
+  'assets/portal-data.js?v=23', 'assets/present.js?v=23', 'assets/course-data.js?v=23',
+  'assets/course.js?v=23', 'assets/labs.js?v=23', 'assets/portal.js?v=23',
+  'handout.html', 'assets/handout.css?v=23', 'assets/handout.js?v=23',
   'assets/instructor.webp', 'assets/icons/icon-192.png']
-  .concat(Array.from({ length: 16 }, (_, i) => 'assets/slides/l' + String(i + 1).padStart(2, '0') + '.js?v=22'));
+  .concat(['assets/explain/l05.js?v=23'])
+  .concat(Array.from({ length: 16 }, (_, i) => 'assets/slides/l' + String(i + 1).padStart(2, '0') + '.js?v=23'));
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

@@ -43,6 +43,14 @@ All changes are additive and every old deck still works.
 - **New widget `studio` (added with Lecture 1):** a simplified Android Studio window — Project panel, code editor, Layout Editor, device menu, Run button and Logcat. Each step highlights one area and dims the rest. It will be reused in Lecture 3.
 - **Class rename:** the Lecture 7 scaleType lab now uses `.vsc*` classes, because `.vst` was already used by the storage widget and the two clashed.
 
+## Portal: slide explanations (📖 Explain)
+
+- New **📖 Explain** button in the slide toolbar (keyboard **E**). It opens a reading panel beside the slide with a student-friendly explanation in the same style as your SmsManager example: numbered sections, “Simple meaning”, step cards, comparison tables, code, and a “What should you remember for exams?” box with an exam tip. On a laptop the slide moves left so both stay visible; on a phone the panel fills the screen. It stays open as you move through the slides; Esc or E closes it.
+- **Lecture 5: all 31 slides explained** (title, objectives, outcomes, every concept/code/compare/mistake slide, the 4 quizzes, the practical, the 2026 slide and the summary). Slide 18 (SmsManager) uses your text; slide 17 (SMS Intent) and the rest follow the same pattern.
+- The PDF handout prints each explanation under its slide. Quiz explanations go into the answer key at the end, so they do not give the answer away. Lecture 5 PDF rebuilt (58 pages).
+- Explanations are written in plain text in  (one section per slide, starting with ); Lecture 5: 31 slides explained turns it into . To add another lecture: write , build it, and add the lecture number to  in  and to the cache list in . Lectures without explanations hide the button.
+- Cache version raised to v23.
+
 ## Portal: animation layout fixes (all lectures)
 
 - **Flow animations** (23 slides that show steps in a row, e.g. Lecture 4 “The core Android flow”): the bold name and the small note ran together (“XMLandroid:id=…”), long code words did not wrap, and text slid under the arrow labels. Now the name and note are on separate lines, labels sit between the boxes, and a flow of 4–5 steps stacks vertically whenever its panel is narrower than 900 px (3-step flows below 420 px). On a projector the Lecture 4 flow is now a clean vertical chain.

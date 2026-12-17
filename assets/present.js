@@ -23,7 +23,8 @@ Store.load();
 /* ---------- deck loading ---------- */
 const Decks={},waiting={};
 const TERMS={};
-window.MAD={deck(n,d){Decks[n]=d;if(d.terms)Object.keys(d.terms).forEach(k=>{TERMS[k.toLowerCase()]=[k,d.terms[k]]});(waiting[n]||[]).forEach(w=>w[0](d));delete waiting[n]}};
+const Explains={},XPL_FILES=[5];
+window.MAD={explain(n,m){Explains[n]=m},deck(n,d){Decks[n]=d;if(d.terms)Object.keys(d.terms).forEach(k=>{TERMS[k.toLowerCase()]=[k,d.terms[k]]});(waiting[n]||[]).forEach(w=>w[0](d));delete waiting[n]}};
 function termDef(t){const k=String(t).toLowerCase();if(TERMS[k])return TERMS[k][1];
  try{if(typeof GLOSSARY!=='undefined'){const g=GLOSSARY.find(x=>x[0].toLowerCase()===k);if(g)return g[1]}}catch(e){}return''}
 /* tooltip: opens on hover (mouse), on focus (keyboard) and on tap (touch); closes on tap outside or Esc */
@@ -42,10 +43,11 @@ document.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.clos
 document.addEventListener('click',e=>{const b=e.target.closest('.tip');if(b){e.preventDefault();e.stopPropagation();if(Tip.cur===b&&Tip.pinned)Tip.hide();else Tip.show(b,true);return}if(!e.target.closest('.tip-pop'))Tip.hide()},true);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&Tip.hide()){e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('resize',()=>Tip.hide());
-function loadDeck(n){
+function loadDeck(n){return loadDeckOnly(n).then(d=>XPL_FILES.indexOf(n)<0||Explains[n]?d:new Promise(res=>{const s=document.createElement('script');s.src='assets/explain/l'+pad(n)+'.js?v=23';s.onload=s.onerror=()=>res(d);document.head.appendChild(s)}))}
+function loadDeckOnly(n){
  if(Decks[n])return Promise.resolve(Decks[n]);
  return new Promise((res,rej)=>{const first=!waiting[n];(waiting[n]=waiting[n]||[]).push([res,rej]);
-  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=22';
+  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=23';
    s.onerror=()=>{(waiting[n]||[]).forEach(w=>w[1](new Error('Could not load slides for lecture '+n)));delete waiting[n];s.remove()};document.head.appendChild(s)}});
 }
 const BLOOM=[['head','🧠','Head','Cognitive · know & understand'],['heart','❤️','Heart','Affective · value & care'],['hand','🛠️','Hand','Psychomotor · build & do']];
@@ -57,8 +59,32 @@ function compose(n,d){
  const body=d.slides.slice(),tn=window.MAD_PORTAL&&window.MAD_PORTAL.thenNow&&window.MAD_PORTAL.thenNow[n];
  if(d.rev){const R=Store.d.rev;if(R[n]!==d.rev){if(R[n]!==undefined||Store.d.seen[n]){['seen','quiz','tasks'].forEach(k=>delete Store.d[k][n]);delete Store.d.slide[n]}R[n]=d.rev;Store.save()}}
  if(tn&&d.update!==false){const at=body.findIndex(x=>x.kind==='summary');body.splice(at<0?body.length:at,0,{kind:'update',title:'In 2026: what changed',points:tn,notes:'The course outline teaches the classic APIs. This slide shows what professional teams use today for the same job. Students should be able to read both styles.'})}
- const all=s.concat(body);Store.d.total[n]=all.length;return all;
+ const all=s.concat(body),X=Explains[n];if(X)all.forEach(x=>{const k=plain(x.title||x.q).trim();if(X[k])x.explain=X[k]});Store.d.total[n]=all.length;return all;
 }
+
+/* ---------- slide explanations (student reading notes) ----------
+   Format: "## heading", "### [Step 1] title" (card), ":::box title" … ":::", "=> simple meaning", "!! exam tip",
+   "?> dialog question", "- bullet", "1. numbered", "| table |", fenced code with a language, plain lines = paragraphs. */
+function explainNode(src){
+ const L=String(src).replace(/\r/g,'').split('\n'),root=el('div','xp');let cur=root,step=null,box=null,n=0,i=0;
+ const add=h=>cur.insertAdjacentHTML('beforeend',h);
+ const endStep=()=>{if(step){step=null;cur=box||root}};
+ while(i<L.length){const t=L[i].trim();
+  if(!t){i++;continue}
+  if(t.startsWith('```')){const lang=t.slice(3).trim()||'kotlin',b=[];i++;while(i<L.length&&!L[i].trim().startsWith('```'))b.push(L[i++]);i++;cur.appendChild(codeBlock(b.join('\n'),lang,lang==='xml'?'XML':lang==='kotlin'?'Kotlin':lang));continue}
+  if(t.startsWith(':::')){endStep();if(box){box=null;cur=root}const title=t.slice(3).replace(/^\s*box/,'').trim();if(t!==':::'){box=el('div','xp-box',title?'<h4>'+md(title)+'</h4>':'');root.appendChild(box);cur=box}i++;continue}
+  if(t.startsWith('## ')){endStep();if(box){box=null;cur=root}add('<h3>'+md(t.slice(3))+'</h3>');i++;continue}
+  if(t.startsWith('### ')){endStep();const m=t.slice(4).match(/^\[([^\]]+)\]\s*(.*)$/);step=el('section','xp-step c'+(n++%3),'<h4>'+(m?'<span class="xp-badge">'+md(m[1])+'</span>'+md(m[2]):md(t.slice(4)))+'</h4>');(box||root).appendChild(step);cur=step;i++;continue}
+  if(t.startsWith('=> ')){add('<p class="xp-mean">'+md(t.slice(3))+'</p>');i++;continue}
+  if(t.startsWith('!! ')){add('<p class="xp-tip">'+md(t.slice(3))+'</p>');i++;continue}
+  if(t.startsWith('?> ')){add('<div class="xp-dialog"><b>'+md(t.slice(3))+'</b><span><i class="ok">Allow</i><i class="no">Deny</i></span></div>');i++;continue}
+  if(t==='---'){add('<hr>');i++;continue}
+  if(/^[-*] /.test(t)){let h='<ul>';while(i<L.length&&/^[-*] /.test(L[i].trim()))h+='<li>'+md(L[i++].trim().slice(2))+'</li>';add(h+'</ul>');continue}
+  if(/^\d+\. /.test(t)){let h='<ol>';while(i<L.length&&/^\d+\. /.test(L[i].trim()))h+='<li>'+md(L[i++].trim().replace(/^\d+\. /,''))+'</li>';add(h+'</ol>');continue}
+  if(t.startsWith('|')){const rows=[];while(i<L.length&&L[i].trim().startsWith('|'))rows.push(L[i++].trim());const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+   const body=rows.filter((r,k)=>k&&!/^\|[\s:|-]+\|$/.test(r));add('<div class="xp-table"><table><thead><tr>'+cells(rows[0]).map(c=>'<th>'+md(c)+'</th>').join('')+'</tr></thead><tbody>'+body.map(r=>'<tr>'+cells(r).map(c=>'<td>'+md(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');continue}
+  add('<p>'+md(t)+'</p>');i++}
+ return root}
 
 /* ---------- syntax highlighting ---------- */
 const KW={kotlin:'val var fun class object interface if else when for while do in is as return import package private public protected internal override open abstract data enum sealed true false null this super companion lateinit suspend by try catch finally throw const until downTo step it init get set inner',
@@ -1042,16 +1068,17 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
   r.innerHTML='<header class="pz-top"><div class="pz-brand"><small class="pz-lec"></small><span class="pz-ltitle"></span></div><span class="pz-count" aria-live="polite"></span><div class="pz-tools">'+
    '<button type="button" class="pz-ib" data-pa="overview" title="Slide overview (O)" aria-label="Slide overview" aria-pressed="false">'+ICON.grid+'</button>'+
    '<button type="button" class="pz-ib" data-pa="notes" title="Presenter notes (N)" aria-label="Presenter notes" aria-pressed="false">'+ICON.notes+'</button>'+
+   '<button type="button" class="pz-ib pz-xbtn" data-pa="explain" title="Explain this slide (E)" aria-label="Explain this slide" aria-pressed="false"><span aria-hidden="true">📖</span><span class="wide-only">Explain</span></button>'+
    '<button type="button" class="pz-ib wide-only" data-pa="presenter" title="Open presenter window" aria-label="Open presenter window">'+ICON.screen+'</button>'+
    '<button type="button" class="pz-ib pz-watch" data-pa="watch" title="Watch mode: auto-play like a video (W)" aria-label="Watch mode" aria-pressed="false">'+ICON.play+'<span class="wide-only">Watch</span></button>'+
    '<button type="button" class="pz-ib" data-pa="theme" title="Light / dark slides (L)" aria-label="Toggle slide theme">'+ICON.sun+'</button>'+
    '<button type="button" class="pz-ib" data-pa="full" title="Fullscreen (F)" aria-label="Fullscreen" aria-pressed="false">'+ICON.full+'</button>'+
    '<button type="button" class="pz-ib" data-pa="close" title="Exit presentation" aria-label="Exit presentation">'+ICON.x+'</button></div></header>'+
-   '<div class="pz-progress"><span></span></div><main class="pz-stage"></main><aside class="pz-notes" hidden aria-label="Presenter notes"></aside><div class="pz-overview" hidden></div>'+
+   '<div class="pz-progress"><span></span></div><main class="pz-stage"></main><aside class="pz-notes" hidden aria-label="Presenter notes"></aside><aside class="pz-xpl" hidden aria-label="Slide explanation" tabindex="-1"></aside><div class="pz-overview" hidden></div>'+
    '<footer class="pz-nav"><button type="button" class="pz-ib" data-pa="prev" aria-label="Previous slide">← Prev</button><div class="grow pz-dots"></div><button type="button" class="pz-ib pz-next" data-pa="next" aria-label="Next slide">Next →</button></footer>';
   document.body.appendChild(r);this.root=r;
   r.addEventListener('click',e=>{const b=e.target.closest('[data-pa]');if(!b)return;const a=b.dataset.pa;
-   ({prev:()=>this.go(this.i-1,-1),next:()=>this.go(this.i+1,1),overview:()=>this.toggleOverview(),notes:()=>this.toggleNotes(),full:()=>this.toggleFull(),theme:()=>this.toggleTheme(),watch:()=>this.toggleWatch(),close:()=>this.close(),presenter:()=>Presenter.openWindow()})[a]()});
+   ({prev:()=>this.go(this.i-1,-1),next:()=>this.go(this.i+1,1),overview:()=>this.toggleOverview(),notes:()=>this.toggleNotes(),explain:()=>this.toggleExplain(),full:()=>this.toggleFull(),theme:()=>this.toggleTheme(),watch:()=>this.toggleWatch(),close:()=>this.close(),presenter:()=>Presenter.openWindow()})[a]()});
   // swipe
   let sx=0,sy=0,ok=false;const st=$('.pz-stage',r);
   st.addEventListener('touchstart',e=>{const t=e.touches[0];ok=!e.target.closest('.vz,.pz-code pre,input,button,select,details');sx=t.clientX;sy=t.clientY},{passive:true});
@@ -1078,7 +1105,7 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
   const seen=Store.obj('seen',this.l);seen[i]=1;Store.d.slide[this.l]=i;Store.d.last={l:this.l,s:i};Store.save();
   $$('.pz-dot',this.root).forEach((b,k)=>{b.classList.toggle('on',k===i);b.classList.toggle('seen',!!seen[k])});
   $('[data-pa="prev"]',this.root).disabled=i===0;$('[data-pa="next"]',this.root).disabled=i===this.slides.length-1;
-  this.fillNotes();if(!$('.pz-overview',this.root).hidden)this.fillOverview();
+  this.fillNotes();this.fillExplain();if(!$('.pz-overview',this.root).hidden)this.fillOverview();
   const h='#present/'+this.l+'/'+(i+1);if(location.hash!==h)history.replaceState(null,'',h);
   Presenter.send();
   if(this.watching)this.watchStep();
@@ -1145,6 +1172,11 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
   c.p.innerHTML='<b>Line'+(a===b?' '+a:'s '+a+'–'+b)+':</b> '+md(L[c.k][1])},
  score(){const q=Store.obj('quiz',this.l);let right=0,total=0;this.slides.forEach((s,k)=>{if(s.kind==='quiz'){total++;if(q[k])right++}});return{right,total}},
  fillNotes(){const s=this.slides[this.i],box=$('.pz-notes',this.root);box.innerHTML='<h3>Presenter notes · slide '+(this.i+1)+'</h3>'+(s.notes?String(s.notes).split('\n').map(p=>'<p>'+md(p)+'</p>').join(''):'<p>No extra notes. Ask a student to explain this slide in their own words.</p>')+(s.ask?'<p><b>Ask the class:</b> '+md(s.ask)+'</p>':'')},
+ fillExplain(){const s=this.slides[this.i],box=$('.pz-xpl',this.root),b=$('.pz-xbtn',this.root);b.disabled=!s.explain;b.classList.toggle('has',!!s.explain);b.hidden=!this.slides.some(x=>x.explain);
+  if(!s.explain){box.hidden=true;box.innerHTML='';b.setAttribute('aria-pressed','false');this.root.classList.remove('xpl-open');return}
+  box.innerHTML='<div class="xp-head"><span>📖 Explanation · slide '+(this.i+1)+'</span><button type="button" class="pz-ib" data-pa="explain" aria-label="Close explanation">'+ICON.x+'</button></div><h2 class="xp-title">'+md(s.title||s.q)+'</h2>';box.appendChild(explainNode(s.explain));
+  box.hidden=!this.xplOpen;box.scrollTop=0;b.setAttribute('aria-pressed',!box.hidden);const was=this.root.classList.contains('xpl-open');this.root.classList.toggle('xpl-open',!box.hidden);if(was!==!box.hidden){const nd=$('.pz-slide',this.root);if(nd)this.fit(nd)}},
+ toggleExplain(f){const s=this.slides[this.i];if(!s||!s.explain)return;this.xplOpen=f===undefined?!this.xplOpen:!!f;this.fillExplain();if(this.xplOpen)$('.pz-xpl',this.root).focus({preventScroll:true})},
  toggleNotes(f){const b=$('.pz-notes',this.root);b.hidden=f===undefined?!b.hidden:!f;$('[data-pa="notes"]',this.root).setAttribute('aria-pressed',!b.hidden)},
  fillOverview(){const o=$('.pz-overview',this.root),seen=Store.obj('seen',this.l);o.innerHTML='<h3>All slides — Lecture '+pad(this.l)+'</h3><div class="pz-grid">'+this.slides.map((s,k)=>'<button type="button" class="pz-thumb'+(k===this.i?' on':'')+(seen[k]?' seen':'')+'" data-k="'+k+'"><small>'+(k+1)+' · '+esc(s.kind||'concept')+'</small><span>'+md(s.title||s.q||'')+'</span></button>').join('')+'</div>';$$('.pz-thumb',o).forEach(b=>b.addEventListener('click',()=>{this.toggleOverview(false);this.go(+b.dataset.k,+b.dataset.k>this.i?1:-1)}))},
  toggleOverview(f){const o=$('.pz-overview',this.root);const show=f===undefined?o.hidden:f;o.hidden=!show;if(show){this.fillOverview();const cur=$('.pz-thumb.on',o);cur&&cur.focus()}$('[data-pa="overview"]',this.root).setAttribute('aria-pressed',show)},
@@ -1162,10 +1194,10 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
   else if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Spacebar')this.go(this.i+1,1);
   else if(k==='ArrowLeft'||k==='PageUp')this.go(this.i-1,-1);
   else if(k==='Home')this.go(0,-1);else if(k==='End')this.go(this.slides.length-1,1);
-  else if(lk==='f')this.toggleFull();else if(lk==='n')this.toggleNotes();else if(lk==='o')this.toggleOverview();else if(lk==='l')this.toggleTheme();else if(lk==='w')this.toggleWatch();
+  else if(lk==='f')this.toggleFull();else if(lk==='n')this.toggleNotes();else if(lk==='e')this.toggleExplain();else if(lk==='o')this.toggleOverview();else if(lk==='l')this.toggleTheme();else if(lk==='w')this.toggleWatch();
   else if(lk==='s'){if(this.ctl)this.ctl.step();else if(this.code)this.codeStep(1)}
   else if(lk==='p'){if(this.ctl)this.ctl.play()}else if(lk==='r'){if(this.ctl)this.ctl.reset();else if(this.code)this.codeStep(-99)}
-  else if(k==='Escape'){if(!$('.pz-overview',this.root).hidden)this.toggleOverview(false);else if(!$('.pz-notes',this.root).hidden)this.toggleNotes(false);else if(!document.fullscreenElement)this.close()}
+  else if(k==='Escape'){if(!$('.pz-overview',this.root).hidden)this.toggleOverview(false);else if(!$('.pz-xpl',this.root).hidden)this.toggleExplain(false);else if(!$('.pz-notes',this.root).hidden)this.toggleNotes(false);else if(!document.fullscreenElement)this.close()}
   else used=false;
   if(used){e.preventDefault();e.stopImmediatePropagation()}else if(k.length===1||k==='Escape')e.stopImmediatePropagation();
  }
@@ -1225,5 +1257,5 @@ function hook(){
  const h=location.hash.slice(1);if(/^present\//.test(h)||h==='presenter')CourseApp.route(true);else if(CourseApp.state.view==='course')lessonPanel(CourseApp.state.currentLecture);
 }
 hook();
-window.MADPresent={open:(l,s)=>{location.hash='present/'+l+'/'+((s||0)+1)},hide:()=>P.hide(),store:Store,loadDeck,compose,md,esc,plain,Viz,mountViz,codeBlock,isOpen:()=>P.open,close:()=>P.close()};
+window.MADPresent={open:(l,s)=>{location.hash='present/'+l+'/'+((s||0)+1)},hide:()=>P.hide(),store:Store,loadDeck,compose,md,esc,plain,explainNode,Viz,mountViz,codeBlock,isOpen:()=>P.open,close:()=>P.close()};
 })();
