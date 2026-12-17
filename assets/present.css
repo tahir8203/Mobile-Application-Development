@@ -936,3 +936,5 @@ body.pz-open{overflow:hidden}
 @media (max-width:1099px){.pz-xpl{width:min(560px,100%)}}
 @media (min-width:1100px){.pz.xpl-open .pz-slide h2{font-size:clamp(1.6rem,min(2.7vw,6vh),3.2rem);overflow-wrap:normal}}
 .pz-xpl .pz-code{font-size:.8em}
+.xp td,.xp th,.xp li,.xp p{overflow-wrap:anywhere}
+.xp td code,.xp li code,.xp p code{word-break:break-word}
