@@ -48,7 +48,7 @@ All changes are additive and every old deck still works.
 - New **📖 Explain** button in the slide toolbar (keyboard **E**). It opens a reading panel beside the slide with a student-friendly explanation in the same style as your SmsManager example: numbered sections, “Simple meaning”, step cards, comparison tables, code, and a “What should you remember for exams?” box with an exam tip. On a laptop the slide moves left so both stay visible; on a phone the panel fills the screen. It stays open as you move through the slides; Esc or E closes it.
 - **Lecture 5: all 31 slides explained** (title, objectives, outcomes, every concept/code/compare/mistake slide, the 4 quizzes, the practical, the 2026 slide and the summary). Slide 18 (SmsManager) uses your text; slide 17 (SMS Intent) and the rest follow the same pattern.
 - The PDF handout prints each explanation under its slide. Quiz explanations go into the answer key at the end, so they do not give the answer away. Lecture 5 PDF rebuilt (58 pages).
-- Explanations are written in plain text in  (one section per slide, starting with ); Lecture 5: 31 slides explained turns it into . To add another lecture: write , build it, and add the lecture number to  in  and to the cache list in . Lectures without explanations hide the button.
+- Explanations are written in plain text in `tools/explain-src/l05.md` (one section per slide, starting with `@@ slide title`); `node tools/build-explain.js 5` turns it into `assets/explain/l05.js`. To add another lecture: write `lNN.md`, build it, and add the lecture number to `XPL_FILES` in `assets/present.js` and to the cache list in `sw.js`. Lectures without explanations hide the button.
 - Cache version raised to v23.
 
 ## Portal: animation layout fixes (all lectures)
