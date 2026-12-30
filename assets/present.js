@@ -23,8 +23,8 @@ Store.load();
 /* ---------- deck loading ---------- */
 const Decks={},waiting={};
 const TERMS={};
-const Explains={},XPL_FILES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
-window.MAD={explain(n,m){Explains[n]=m},deck(n,d){Decks[n]=d;if(d.terms)Object.keys(d.terms).forEach(k=>{TERMS[k.toLowerCase()]=[k,d.terms[k]]});(waiting[n]||[]).forEach(w=>w[0](d));delete waiting[n]}};
+const Explains={},XPL_FILES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],Demos={},DEMO_FILES=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+window.MAD={explain(n,m){Explains[n]=m},demos(n,m){Demos[n]=m},deck(n,d){Decks[n]=d;if(d.terms)Object.keys(d.terms).forEach(k=>{TERMS[k.toLowerCase()]=[k,d.terms[k]]});(waiting[n]||[]).forEach(w=>w[0](d));delete waiting[n]}};
 function termDef(t){const k=String(t).toLowerCase();if(TERMS[k])return TERMS[k][1];
  try{if(typeof GLOSSARY!=='undefined'){const g=GLOSSARY.find(x=>x[0].toLowerCase()===k);if(g)return g[1]}}catch(e){}return''}
 /* tooltip: opens on hover (mouse), on focus (keyboard) and on tap (touch); closes on tap outside or Esc */
@@ -43,11 +43,12 @@ document.addEventListener('focusout',e=>{const b=e.target.closest&&e.target.clos
 document.addEventListener('click',e=>{const b=e.target.closest('.tip');if(b){e.preventDefault();e.stopPropagation();if(Tip.cur===b&&Tip.pinned)Tip.hide();else Tip.show(b,true);return}if(!e.target.closest('.tip-pop'))Tip.hide()},true);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&Tip.hide()){e.preventDefault();e.stopImmediatePropagation()}},true);
 addEventListener('resize',()=>Tip.hide());
-function loadDeck(n){return loadDeckOnly(n).then(d=>XPL_FILES.indexOf(n)<0||Explains[n]?d:new Promise(res=>{const s=document.createElement('script');s.src='assets/explain/l'+pad(n)+'.js?v=24';s.onload=s.onerror=()=>res(d);document.head.appendChild(s)}))}
+function loadExtra(n,dir,list,have){return list.indexOf(n)<0||have[n]?Promise.resolve():new Promise(res=>{const s=document.createElement('script');s.src='assets/'+dir+'/l'+pad(n)+'.js?v=25';s.onload=s.onerror=()=>res();document.head.appendChild(s)})}
+function loadDeck(n){return loadDeckOnly(n).then(d=>Promise.all([loadExtra(n,'explain',XPL_FILES,Explains),loadExtra(n,'demos',DEMO_FILES,Demos)]).then(()=>d))}
 function loadDeckOnly(n){
  if(Decks[n])return Promise.resolve(Decks[n]);
  return new Promise((res,rej)=>{const first=!waiting[n];(waiting[n]=waiting[n]||[]).push([res,rej]);
-  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=24';
+  if(first){const s=document.createElement('script');s.src='assets/slides/l'+pad(n)+'.js?v=25';
    s.onerror=()=>{(waiting[n]||[]).forEach(w=>w[1](new Error('Could not load slides for lecture '+n)));delete waiting[n];s.remove()};document.head.appendChild(s)}});
 }
 const BLOOM=[['head','🧠','Head','Cognitive · know & understand'],['heart','❤️','Heart','Affective · value & care'],['hand','🛠️','Hand','Psychomotor · build & do']];
@@ -59,7 +60,7 @@ function compose(n,d){
  const body=d.slides.slice(),tn=window.MAD_PORTAL&&window.MAD_PORTAL.thenNow&&window.MAD_PORTAL.thenNow[n];
  if(d.rev){const R=Store.d.rev;if(R[n]!==d.rev){if(R[n]!==undefined||Store.d.seen[n]){['seen','quiz','tasks'].forEach(k=>delete Store.d[k][n]);delete Store.d.slide[n]}R[n]=d.rev;Store.save()}}
  if(tn&&d.update!==false){const at=body.findIndex(x=>x.kind==='summary');body.splice(at<0?body.length:at,0,{kind:'update',title:'In 2026: what changed',points:tn,notes:'The course outline teaches the classic APIs. This slide shows what professional teams use today for the same job. Students should be able to read both styles.'})}
- const all=s.concat(body),X=Explains[n];if(X)all.forEach(x=>{const k=plain(x.title||x.q).trim();if(X[k])x.explain=X[k]});Store.d.total[n]=all.length;return all;
+ const all=s.concat(body),X=Explains[n],D=Demos[n];all.forEach(x=>{const k=plain(x.title||x.q).trim();if(X&&X[k])x.explain=X[k];if(D&&D[k]){const v=Object.assign({type:'phone',speed:2600},D[k]);if(!x.viz&&!x.code&&(x.kind||'concept')==='concept')x.viz=v;else if(!x.viz)x.demo=v}});Store.d.total[n]=all.length;return all;
 }
 
 /* ---------- slide explanations (student reading notes) ----------
@@ -152,6 +153,78 @@ function mountViz(host,o){
  bar.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)ctl[a.dataset.a]()});
  ctl.go(o.start||0);return ctl;
 }
+
+/* phone storyboard: one mock phone (or two side by side) running the app; each step changes the screen.
+   o={type:'phone', phones:[{id:'L', title:'label above the phone', bar:'App bar title', ui:[element…], screens:{name:[element…]}}],
+      steps:[{cap, set:{'L.id':{props}}, scr:{L:'name'}, bar:{L:'title'}, tap:'L.id' | 'L.id@home' | 'L.!Button text', toast, note, dialog:{title,text,btns}, notif:{icon,title,text}, log:'line', dur:ms}]}
+   One phone: use phone:{…} instead of phones, and write ids without the "L." prefix; toast/note/dialog/notif/scr/bar can then be plain values.
+   Element: {id, k:'text|title|button|input|image|box|list|progress|switch|check|spinner|chip|divider|row', t, ph, items, v, on, kids, al:'center|stretch|end'}
+   Props (initial or in set): t, x, y (% of the screen width), a (opacity), s (scale), r (degrees), hide (GONE), inv (INVISIBLE), hl, c:'ok|bad|warn', v, on, items, g (dashed outline left at the original place, with a label). */
+Viz.phone=(c,o)=>{
+ const phones=o.phones||[Object.assign({id:'P'},o.phone)],P0=phones[0].id,ids=phones.map(p=>p.id),steps=o.steps||[];
+ const wrap=el('div','ph-wrap'+(phones.length>1?' two':''));c.appendChild(wrap);
+ const R={};let timers=[];
+ const kidsOf=e=>e.k==='row'?(e.kids||[]):[];
+ function renderEl(e,els){
+  const slot=el('div','ph-slot'+(e.al?' al-'+e.al:'')),inner=el('div','ph-el ph-k-'+(e.k||'text')),ghost=el('div','ph-ghost');
+  slot.appendChild(ghost);slot.appendChild(inner);
+  if(e.k==='row')kidsOf(e).forEach(k=>inner.appendChild(renderEl(k,els)));
+  els[e.id||('#'+Object.keys(els).length)]={e,slot,inner,ghost};return slot}
+ function paint(r,st){const e=r.e,k=e.k||'text',i=r.inner;
+  r.slot.classList.toggle('gone',!!st.hide);r.slot.classList.toggle('inv',!!st.inv);
+  i.style.transform='translate('+(st.x||0)+'cqw,'+(st.y||0)+'cqw) scale('+(st.s==null?1:st.s)+') rotate('+(st.r||0)+'deg)';
+  i.style.opacity=st.a==null?'':st.a;i.classList.toggle('hl',!!st.hl);['ok','bad','warn'].forEach(x=>i.classList.toggle('c-'+x,st.c===x));
+  r.ghost.classList.toggle('on',!!st.g);r.ghost.dataset.l=typeof st.g==='string'?st.g:'';
+  const t=st.t==null?'':st.t,key=JSON.stringify([t,st.ph,st.v,st.on,st.items]);if(r.key===key)return;r.key=key;
+  if(k==='row')return;
+  if(k==='input')i.innerHTML=t?'<span class="v">'+md(t)+'</span>':'<span class="p">'+md(st.ph||'')+'</span>';
+  else if(k==='list')i.innerHTML='<ul>'+(st.items||[]).map(x=>'<li>'+md(x)+'</li>').join('')+'</ul>';
+  else if(k==='progress')i.innerHTML='<span style="width:'+Math.max(0,Math.min(100,st.v||0))+'%"></span>';
+  else if(k==='switch')i.innerHTML='<i class="'+(st.on?'on':'')+'"></i>'+md(t);
+  else if(k==='check')i.innerHTML=(st.on?'☑ ':'☐ ')+md(t);
+  else if(k==='spinner')i.innerHTML='<i></i>'+md(t);
+  else if(k==='divider')i.innerHTML='';
+  else i.innerHTML=md(t)}
+ phones.forEach(p=>{
+  const col=el('div','ph-col');if(p.title)col.appendChild(el('div','ph-label',md(p.title)));
+  const dev=el('div','ph-dev','<div class="ph-status"><span>9:41</span><span>▮▮ ◔</span></div><div class="ph-bar"><b></b></div><div class="ph-screen"></div><div class="ph-ov"></div><div class="ph-nav"><i></i></div>');
+  col.appendChild(dev);const note=el('div','ph-note');col.appendChild(note);wrap.appendChild(col);
+  const screens=Object.assign({main:p.ui||[]},p.screens||{}),scrs={},els={};
+  Object.keys(screens).forEach(name=>{const s=el('div','ph-scr');screens[name].forEach(e=>s.appendChild(renderEl(e,els)));$('.ph-screen',dev).appendChild(s);scrs[name]=s});
+  R[p.id]={p,dev,note,scrs,els,bar:$('.ph-bar b',dev),ov:$('.ph-ov',dev)}});
+ const logBox=steps.some(s=>s.log)?el('div','ph-log'):null;if(logBox)c.appendChild(logBox);
+ const split=k=>{const s=String(k),d=s.indexOf('.');return d>0&&ids.includes(s.slice(0,d))?[s.slice(0,d),s.slice(d+1)]:[P0,s]};
+ const per=v=>{if(v==null)return{};if(typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).some(k=>ids.includes(k)))return v;const r={};r[P0]=v;return r};
+ function state(i){const S={};phones.forEach(p=>{const els={};Object.keys(R[p.id].els).forEach(id=>{const e=R[p.id].els[id].e;els[id]={t:e.t,ph:e.ph,items:e.items,v:e.v,on:e.on,x:e.x,y:e.y,a:e.a,s:e.s,r:e.r,hide:e.hide,inv:e.inv,hl:e.hl,c:e.c,g:e.g}});S[p.id]={els,scr:'main',bar:p.bar||'My App'}});
+  const log=[];for(let j=0;j<=i&&j<steps.length;j++){const st=steps[j];
+   Object.keys(st.set||{}).forEach(k=>{const [pid,id]=split(k);const t=S[pid]&&S[pid].els[id];if(t)Object.assign(t,st.set[k])});
+   const sc=per(st.scr),ba=per(st.bar);Object.keys(sc).forEach(pid=>{if(S[pid])S[pid].scr=sc[pid]});Object.keys(ba).forEach(pid=>{if(S[pid])S[pid].bar=ba[pid]});
+   if(st.log)[].concat(st.log).forEach(l=>log.push(l))}
+  return{S,log}}
+ function tapAt(t){const m=String(t).match(/^(?:([^.]+)\.)?(!)?([^@]+)(@home)?$/);if(!m)return;let pid=m[1]&&ids.includes(m[1])?m[1]:P0,id=m[1]&&!ids.includes(m[1])?m[1]+'.'+m[3]:m[3];
+  const r=R[pid];if(!r)return;let target;
+  if(m[2])target=[...r.ov.querySelectorAll('button')].find(b=>b.textContent.trim()===id.trim());
+  else{const x=r.els[id];if(x)target=m[4]?x.ghost:x.inner}
+  if(!target)return;const a=r.dev.getBoundingClientRect(),b=target.getBoundingClientRect(),k=(a.width/(r.dev.offsetWidth||a.width))||1,bw=r.dev.clientLeft||0;
+  const f=el('div','ph-finger');f.style.left=((b.left-a.left+b.width/2)/k-bw)+'px';f.style.top=((b.top-a.top+b.height/2)/k-bw)+'px';r.dev.appendChild(f);timers.push(setTimeout(()=>f.remove(),900))}
+ let last=-1;
+ return{n:()=>steps.length,note:o.note===''?'':'sim',
+  draw(i){timers.forEach(clearTimeout);timers=[];wrap.querySelectorAll('.ph-finger').forEach(f=>f.remove());
+   const st=steps[i]||{},fwd=i===last+1,d=fwd?(st.dur==null?650:st.dur):0;last=i;wrap.style.setProperty('--d',d+'ms');
+   const {S,log}=state(i);
+   phones.forEach(p=>{const r=R[p.id],s=S[p.id];Object.keys(r.els).forEach(id=>paint(r.els[id],s.els[id]));
+    Object.keys(r.scrs).forEach(n=>r.scrs[n].classList.toggle('on',n===s.scr));r.bar.textContent=s.bar;
+    const toast=per(st.toast)[p.id],note=per(st.note)[p.id],dlg=per(st.dialog)[p.id],nt=per(st.notif)[p.id];let h='';
+    if(nt)h+='<div class="ph-notif"><span>'+esc(nt.icon||'🔔')+'</span><div><b>'+md(nt.title||'')+'</b><small>'+md(nt.text||'')+'</small></div></div>';
+    if(dlg)h+='<div class="ph-dim"><div class="ph-dialog">'+(dlg.title?'<b>'+md(dlg.title)+'</b>':'')+(dlg.text?'<p>'+md(dlg.text)+'</p>':'')+'<div>'+(dlg.btns||['OK']).map(b=>'<button type="button" tabindex="-1">'+esc(b)+'</button>').join('')+'</div></div></div>';
+    if(toast)h+='<div class="ph-toast">'+md(toast)+'</div>';
+    r.ov.innerHTML='';timers.push(setTimeout(()=>{r.ov.innerHTML=h},fwd&&(toast||dlg||nt)&&st.set?Math.min(d,700):0));
+    r.note.innerHTML=note?md(note):'';r.note.classList.toggle('on',!!note)});
+   if(logBox){logBox.textContent=log.length?log.join('\n'):'Logcat';logBox.scrollTop=logBox.scrollHeight}
+   if(st.tap)[].concat(st.tap).forEach((t,k)=>timers.push(setTimeout(()=>tapAt(t),(fwd?d:0)+120+k*500)))},
+  cap:i=>(steps[i]||{}).cap||'',
+  reset(){last=-1},destroy(){timers.forEach(clearTimeout)}};
+};
 
 /* generic: flow of steps with animated arrows */
 Viz.flow=(c,o)=>{
@@ -1097,7 +1170,7 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
  buildDots(){const d=$('.pz-dots',this.root);d.innerHTML=this.slides.length<=48?this.slides.map((s,k)=>'<button type="button" class="pz-dot" data-k="'+k+'" aria-label="Go to slide '+(k+1)+': '+esc(plain(s.title))+'"></button>').join(''):'';$$('.pz-dot',d).forEach(b=>b.addEventListener('click',()=>this.go(+b.dataset.k,+b.dataset.k>this.i?1:-1)))},
  go(i,dir){
   if(!this.slides.length)return;i=clamp(i,0,this.slides.length-1);if(i===this.i&&dir!==0)return;
-  if(this.ctl){this.ctl.destroy();this.ctl=null}this.code=null;Tip.hide();
+  if(this.ctl){this.ctl.destroy();this.ctl=null}if(this.tabCtl){const t=this.tabCtl();if(t)t.destroy()}this.tabShow=this.tabCur=this.tabCtl=null;this.code=null;Tip.hide();
   this.i=i;const s=this.slides[i],stage=$('.pz-stage',this.root);
   const node=this.render(s,i);node.classList.add(dir<0?'enter-prev':'enter-next');stage.innerHTML='';stage.appendChild(node);this.fit(node);node.scrollTop=0;
   $('.pz-progress span',this.root).style.width=((i+1)/this.slides.length*100)+'%';
@@ -1144,6 +1217,7 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
    opts.forEach(b=>b.addEventListener('click',()=>mark(+b.dataset.j,true)));if(prevAns!==undefined)fb.textContent='You answered this before ('+(prevAns?'correct':'incorrect')+'). Try again.';n.appendChild(copy);return n}
   if(k==='compare'||k==='mistake'){n.classList.add('solo');copy.innerHTML=kick(s.tag||(k==='mistake'?'Common mistake':'Old vs modern'))+'<h2>'+md(s.title)+'</h2>'+(s.text?'<p class="pz-text">'+md(s.text)+'</p>':'');
    const cmp=el('div','pz-compare');[s.left,s.right].forEach((side,j)=>{const d=el('div');const cls=k==='mistake'?(j?'good':'bad'):(side.era==='Modern'||j===1&&!side.era?'modern':'legacy');d.innerHTML='<span class="pz-tag '+cls+'">'+esc(side.label||(k==='mistake'?(j?'✓ Correct':'✗ Wrong'):(j?'Modern':'Legacy')))+'</span>';d.appendChild(codeBlock(side.code,side.lang||s.lang,side.file));if(side.note)d.appendChild(el('p',null,md(side.note)));cmp.appendChild(d)});
+   if(s.demo){n.classList.remove('solo');n.classList.add('wide','has-demo');const vis=el('div','pz-visual');this.demoTabs(vis,[cmp],s.demo);if(s.takeaway)copy.appendChild(el('div','pz-take',md(s.takeaway)));n.appendChild(copy);n.appendChild(vis);return n}
    copy.appendChild(cmp);if(s.takeaway)copy.appendChild(el('div','pz-take',md(s.takeaway)));n.appendChild(copy);return n}
   if(k==='task'){n.classList.add('solo');copy.innerHTML=kick(s.tag||'Practical task')+'<h2>'+md(s.title)+'</h2>'+(s.text?'<p class="pz-text">'+md(s.text)+'</p>':'')+'<ul class="pz-list">'+(s.steps||[]).map((p,j)=>'<li><b>'+(j+1)+'</b><span>'+md(p)+'</span></li>').join('')+'</ul>'+(s.deliver?'<div class="pz-take" style="margin-top:1rem">Submit: '+md(s.deliver)+'</div>':'');
    const tasks=Store.obj('tasks',this.l),key=String(i),b=el('button','pz-check',tasks[key]?'✓ Done':'Mark as done');b.type='button';b.setAttribute('aria-pressed',!!tasks[key]);
@@ -1159,13 +1233,22 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
    if(s.change)copy.appendChild(el('p','pz-change','<b>Change it:</b> '+md(s.change)));
    const run=s.run||(s.lang==='xml'||/android|Activity|setContent|R\.id/.test(s.code)?'android':s.lang==='sql'?'sql':s.lang==='php'?'php':(!s.lang||s.lang==='kotlin')?'kotlin':'');
    const RUN={kotlin:'Try it: paste into <a href="https://play.kotlinlang.org" target="_blank" rel="noopener">Kotlin Playground</a> or a Kotlin file in Android Studio.',android:'Run it in Android Studio: put it in your project, then press ▶ Run on an emulator or phone. (Android code does not run in the browser.)',sql:'Try it in Android Studio → App Inspection → Database Inspector, or any SQLite tool.',php:'Run it with XAMPP: save in htdocs and open http://localhost/… in a browser.'};
-   if(RUN[run])vis.appendChild(el('p','pz-run',RUN[run]))}
+   if(RUN[run])vis.appendChild(el('p','pz-run',RUN[run]));
+   if(s.demo){const kids=[...vis.childNodes];this.demoTabs(vis,kids,s.demo)}}
   else if(s.viz){if(s.wide||['timeline','tracer','range','conveyor','studio','attrlab','autocomplete','permlife','backstack','animlab','anrdemo','threadlife','focuslab','mpstate','storagelab','roundtrip','rowsjson','threadlab','xampp','jsontree','rtsync','authflow','rulescheck','cursorwalk','sqlfilter','injection','getviewlab','latlng','locflow','rotatelab','splashrace','prefsdemo','machine','threads','storage','intent','perm','notify','xmlphone','table'].includes(s.viz.type))n.classList.add('wide');this.ctl=mountViz(vis,s.viz)}
   else if(s.big){vis.innerHTML='<div style="font-size:clamp(5rem,14vw,12rem);text-align:center" aria-hidden="true">'+esc(s.big)+'</div>'}
   if(s.takeaway)copy.appendChild(el('div','pz-take',md(s.takeaway)));
   if(vis.childNodes.length)n.appendChild(vis);else n.classList.add('solo');
   return n;
  },
+ demoTabs(host,codeNodes,spec){
+  const bar=el('div','pz-tabs','<button type="button" data-t="demo" aria-pressed="true">📱 See it run</button><button type="button" data-t="code" aria-pressed="false">📄 Code</button><small>C to switch</small>');
+  const pc=el('div','pz-pane pz-pane-code'),pd=el('div','pz-pane pz-pane-demo');codeNodes.forEach(x=>pc.appendChild(x));host.appendChild(bar);host.appendChild(pd);host.appendChild(pc);
+  const codeState=this.code;let ctl=null;
+  const show=t=>{const demo=t==='demo';pd.hidden=!demo;pc.hidden=demo;$$('[data-t]',bar).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+   if(demo){if(!ctl)ctl=mountViz(pd,spec);this.ctl=ctl;this.code=null}else{if(ctl)ctl.pause();this.ctl=null;this.code=codeState}};
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)});
+  this.tabShow=show;this.tabCur=()=>pd.hidden?'code':'demo';this.tabCtl=()=>ctl;show('demo')},
  codeStep(d){const c=this.code;if(!c)return;const L=this.slides[this.i].lines;c.k=clamp(c.k+d,-1,L.length-1);const lines=$$('.ln',c.box);c.box.classList.toggle('stepping',c.k>=0);
   if(c.k<0){lines.forEach(x=>x.classList.remove('on'));c.p.innerHTML='Press <b>S</b> or “Line ›” to explain the code line by line.';return}
   const [a,b]=parseRange(L[c.k][0]);lines.forEach((x,j)=>x.classList.toggle('on',j+1>=a&&j+1<=b));const first=lines[a-1];if(first)first.scrollIntoView({block:'nearest'});
@@ -1194,7 +1277,7 @@ const P={l:0,i:0,slides:[],root:null,ctl:null,code:null,digits:'',open:false,
   else if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Spacebar')this.go(this.i+1,1);
   else if(k==='ArrowLeft'||k==='PageUp')this.go(this.i-1,-1);
   else if(k==='Home')this.go(0,-1);else if(k==='End')this.go(this.slides.length-1,1);
-  else if(lk==='f')this.toggleFull();else if(lk==='n')this.toggleNotes();else if(lk==='e')this.toggleExplain();else if(lk==='o')this.toggleOverview();else if(lk==='l')this.toggleTheme();else if(lk==='w')this.toggleWatch();
+  else if(lk==='f')this.toggleFull();else if(lk==='n')this.toggleNotes();else if(lk==='e')this.toggleExplain();else if(lk==='c'&&this.tabShow)this.tabShow(this.tabCur()==='demo'?'code':'demo');else if(lk==='o')this.toggleOverview();else if(lk==='l')this.toggleTheme();else if(lk==='w')this.toggleWatch();
   else if(lk==='s'){if(this.ctl)this.ctl.step();else if(this.code)this.codeStep(1)}
   else if(lk==='p'){if(this.ctl)this.ctl.play()}else if(lk==='r'){if(this.ctl)this.ctl.reset();else if(this.code)this.codeStep(-99)}
   else if(k==='Escape'){if(!$('.pz-overview',this.root).hidden)this.toggleOverview(false);else if(!$('.pz-xpl',this.root).hidden)this.toggleExplain(false);else if(!$('.pz-notes',this.root).hidden)this.toggleNotes(false);else if(!document.fullscreenElement)this.close()}

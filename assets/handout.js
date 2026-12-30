@@ -23,6 +23,9 @@ function viz(host,o){
  const cap=ctl.box.querySelector('.vz-cap');if(cap&&(o.type==='cards'||!cap.textContent.trim()))cap.remove();
 }
 
+/* phone demo: final frame + every step caption as a numbered list */
+function demo(card,o){const v=h('div','ho-viz ho-phone');card.appendChild(v);viz(v,o);const cap=v.querySelector('.vz-cap');if(cap)cap.remove();
+ card.appendChild(h('div','ho-lines','<p class="ho-ans-label">📱 On the phone, step by step</p><ol>'+(o.steps||[]).map(x=>'<li>'+md(x.cap||'')+'</li>').join('')+'</ol>'))}
 function slide(s,i,num,answers){
  const k=s.kind||'concept';const card=h('section','ho-slide ho-k-'+k);
  const kick=t=>'<p class="ho-kick">'+esc(t)+' · Slide '+num+'</p>';
@@ -37,7 +40,7 @@ function slide(s,i,num,answers){
   (s.items||[]).forEach((it,j)=>{const d=h('div','ho-try','<h3>'+(j+1)+'. '+md(it.title)+'</h3><p>'+md(it.task)+'</p>'+(it.hint?'<p class="ho-muted"><b>Hint:</b> '+md(it.hint)+'</p>':'')+'<p class="ho-ans-label">Answer</p>');d.appendChild(code(it.answer,it.lang||'kotlin','Try'+(j+1)+'.kt'));if(it.output)d.appendChild(h('div','pz-out',esc(it.output)));card.appendChild(d)});return card}
  if(k==='compare'||k==='mistake'){card.innerHTML=kick(s.tag||(k==='mistake'?'Common mistake':'Old vs modern'))+'<h2>'+md(s.title)+'</h2>'+(s.text?'<p>'+md(s.text)+'</p>':'');
   const g=h('div','ho-compare');[s.left,s.right].forEach((side,j)=>{const cls=k==='mistake'?(j?'good':'bad'):(side.era==='Modern'||j===1&&!side.era?'modern':'legacy');const d=h('div',null,'<span class="pz-tag '+cls+'">'+esc(side.label||(k==='mistake'?(j?'✓ Correct':'✗ Wrong'):(j?'Modern':'Legacy')))+'</span>');d.appendChild(code(side.code,side.lang||s.lang,side.file));if(side.note)d.appendChild(h('p',null,md(side.note)));g.appendChild(d)});
-  card.appendChild(g);if(s.takeaway)card.appendChild(h('div','ho-take',md(s.takeaway)));return card}
+  card.appendChild(g);if(s.demo)demo(card,s.demo);if(s.takeaway)card.appendChild(h('div','ho-take',md(s.takeaway)));return card}
  // concept & code
  card.innerHTML=kick(s.tag||(k==='code'?'Code example':'Concept'))+'<h2>'+md(s.title)+'</h2>'+(s.text?'<p>'+md(s.text)+'</p>':'')+(s.points?'<ol class="ho-steps">'+s.points.map(x=>'<li>'+md(x)+'</li>').join('')+'</ol>':'')+(s.analogy?'<div class="ho-analogy"><b>Real life:</b> '+md(s.analogy)+'</div>':'');
  if(s.code){card.appendChild(code(s.code,s.lang,s.file));if(s.output){card.appendChild(h('p','ho-ans-label','Output'));card.appendChild(h('div','pz-out',esc(s.output)))}
@@ -45,7 +48,8 @@ function slide(s,i,num,answers){
   if(s.change)card.appendChild(h('p',null,'<b>Change it:</b> '+md(s.change)));
   const run=s.run||(s.lang==='xml'||/android|Activity|setContent|R\.id/.test(s.code)?'android':s.lang==='sql'?'sql':s.lang==='php'?'php':(!s.lang||s.lang==='kotlin')?'kotlin':'');
   if(RUN[run])card.appendChild(h('p','ho-muted',RUN[run]))}
- if(s.viz){const v=h('div','ho-viz');card.appendChild(v);viz(v,s.viz)}
+ if(s.demo)demo(card,s.demo);
+ if(s.viz){if(s.viz.type==='phone')demo(card,s.viz);else{const v=h('div','ho-viz');card.appendChild(v);viz(v,s.viz)}}
  if(s.takeaway)card.appendChild(h('div','ho-take',md(s.takeaway)));
  return card;
 }

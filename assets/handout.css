@@ -69,3 +69,4 @@ body.handout-page{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",
 .ho-xpl .xp{font-size:.95em;line-height:1.55}
 .ho-xpl .xp h3{font-size:1.05em;margin:1em 0 .35em}
 .ho-xpl .xp-step,.ho-xpl .xp-box,.ho-xpl .xp-dialog,.ho-xpl .xp-table,.ho-xpl .pz-code{break-inside:avoid}
+.ho-phone .ph-col{width:190px}.ho-phone .ph-dev{box-shadow:none}.ho-phone .ph-finger{display:none}.ho-phone .ph-wrap{--d:0ms}
