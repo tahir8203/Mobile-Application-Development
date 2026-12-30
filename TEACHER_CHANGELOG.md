@@ -43,6 +43,36 @@ All changes are additive and every old deck still works.
 - **New widget `studio` (added with Lecture 1):** a simplified Android Studio window — Project panel, code editor, Layout Editor, device menu, Run button and Logcat. Each step highlights one area and dims the rest. It will be reused in Lecture 3.
 - **Class rename:** the Lecture 7 scaleType lab now uses `.vsc*` classes, because `.vst` was already used by the storage widget and the two clashed.
 
+## Portal: phone demos ("📱 See it run") for all 16 lectures
+
+- **What:** 130 step-by-step animations that run the app on a mock Android phone, with one simple caption per step. Example: Lecture 7 "View animation vs property animation". Two phones move an OK button. On the left (view animation), tapping the moved button does nothing; the dashed box shows the real button is still at its old place, and tapping there works. On the right (property animation), taps follow the button.
+- **Where they appear:**
+  - **Code, compare and mistake slides:** two tabs, **📱 See it run** (opens first) and **📄 Code**. Press **C** to switch.
+  - **Concept slides with no animation:** the demo becomes the slide's animation.
+  - Play, Step, Back, Reset and Speed work as in the other animations, and Watch mode plays them too.
+- **Mistake slides:** two phones, ✗ Wrong on the left and ✓ Correct on the right, showing the bug happen (crash or ANR dialog, nothing happens, lost data…). Lifecycle, thread and error demos also show Logcat lines.
+- **PDF handouts:** each demo prints its final frame plus all captions as a numbered list ("📱 On the phone, step by step"). All 16 PDFs are rebuilt.
+- **Per lecture:** L1 4, L2 6, L3 8, L4 9, L5 9, L6 9, L7 9, L8 8, L9 9, L10 9, L11 8, L12 9, L13 8, L14 8, L15 8, L16 9.
+- **Files:**
+  - `assets/demos/lNN.js` (data; the key is the exact slide title).
+  - `Viz.phone` in `assets/present.js` and `.ph-*` styles in `assets/present.css`.
+  - The format guide is `tools/DEMOS.md`.
+  - `node tools/check-demos.js all` checks every file: titles, ids, screens and captions.
+- **Verified:** all 130 run step by step in the browser at 720px and 340px width, with no errors and no content leaving the phone screen. A sample was checked by eye on desktop and phone sizes.
+- **Cache:** `?v=25` everywhere; the service worker cache is now `mad-v25` and includes the demo files.
+
+### Slide points to review (found while writing the demos; slides not changed)
+- **L3 "Mistake: Activity not in the manifest":** both snippets show MainActivity without the MAIN/LAUNCHER intent-filter. Copied as-is, the app has no launcher icon.
+- **L4 "Click event: greet the user":** uses `edtName`, but the layout on "Your first layout file" has no EditText.
+- **L7 "Enable / disable Wi-Fi":** the label says "Old way (always fails today)". It only fails for apps targeting Android 10 (API 29) or higher.
+- **L7 "Bluetooth: turn on and list paired devices":** "(Android 13+)" depends on the app's target API 33+, not on the phone's Android version.
+- **L8 "SharedPrefDemo: the layout and the code":** uses the key `"userage"`; the other slides use `"userAge"`. Keys are case-sensitive.
+- **L9 "Two pairs students mix up":** an AlertDialog inside your own Activity does not call `onPause()`. Another Activity on top (such as the permission dialog) or split screen does.
+- **L10 "Address from coordinates with Geocoder":** 24.8607, 67.0011 is central Karachi (Saddar), not Gulshan-e-Iqbal.
+- **L11 "RegisterActivity and LoginActivity":** starting LoginActivity and then calling `finish()` leaves two Login screens in the back stack. Calling `finish()` alone is enough.
+- **L12 "Store a single value":** the real error text is "Firebase Database error: Permission denied".
+- **L16 "Register a receiver in code":** the Android 14 RECEIVER_EXPORTED / NOT_EXPORTED flag is required only for receivers of non-system broadcasts. Receivers for system broadcasts only are exempt.
+
 ## Portal: explanations for all 16 lectures
 
 - **Every slide of every lecture now has a 📖 Explain section: 602 slides, about 104,000 words.** They follow the Lecture 5 style: numbered sections, "Simple meaning", step cards, tables, code walked through line by line with its output, quizzes checked option by option, and an exam box with a tip at the end. Sources are in `tools/explain-src/l01.md` … `l16.md`.

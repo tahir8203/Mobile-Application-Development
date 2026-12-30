@@ -1,13 +1,16 @@
 /* MAD Course offline cache. Bump VERSION with the ?v= number in index.html. */
-const VERSION = 'mad-v24';
+/* lectures that have phone demos in assets/demos/ (keep in step with DEMO_FILES in assets/present.js) */
+const DEMO_LIST = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+const VERSION = 'mad-v25';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
-  'assets/theme.css?v=24', 'assets/present.css?v=24', 'assets/portal.css?v=24',
-  'assets/portal-data.js?v=24', 'assets/present.js?v=24', 'assets/course-data.js?v=24',
-  'assets/course.js?v=24', 'assets/labs.js?v=24', 'assets/portal.js?v=24',
-  'handout.html', 'assets/handout.css?v=24', 'assets/handout.js?v=24',
+  'assets/theme.css?v=25', 'assets/present.css?v=25', 'assets/portal.css?v=25',
+  'assets/portal-data.js?v=25', 'assets/present.js?v=25', 'assets/course-data.js?v=25',
+  'assets/course.js?v=25', 'assets/labs.js?v=25', 'assets/portal.js?v=25',
+  'handout.html', 'assets/handout.css?v=25', 'assets/handout.js?v=25',
   'assets/instructor.webp', 'assets/icons/icon-192.png']
-  .concat(Array.from({ length: 16 }, (_, i) => 'assets/explain/l' + String(i + 1).padStart(2, '0') + '.js?v=24'))
-  .concat(Array.from({ length: 16 }, (_, i) => 'assets/slides/l' + String(i + 1).padStart(2, '0') + '.js?v=24'));
+  .concat(DEMO_LIST.map(n => 'assets/demos/l' + String(n).padStart(2, '0') + '.js?v=25'))
+  .concat(Array.from({ length: 16 }, (_, i) => 'assets/explain/l' + String(i + 1).padStart(2, '0') + '.js?v=25'))
+  .concat(Array.from({ length: 16 }, (_, i) => 'assets/slides/l' + String(i + 1).padStart(2, '0') + '.js?v=25'));
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
